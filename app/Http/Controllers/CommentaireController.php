@@ -9,6 +9,7 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use App\Http\Resources\CommentaireResource;
 use App\Jobs\NotifierNouveauCommentaire;
+use App\Notifications\NouveauCommentaire;
 
 class CommentaireController extends Controller
 {
@@ -39,7 +40,10 @@ class CommentaireController extends Controller
         $commentaire->nom_auteur = $request->user()->name;
         $commentaire->save();
 
-        NotifierNouveauCommentaire::dispatch($commentaire);
+        $utilisateurAuteur = $commentaire->contenu->auteur->user;
+        if ($utilisateurAuteur) {
+            $utilisateurAuteur->notify(new NouveauCommentaire($commentaire));
+        }
 
         return response()->json(['data' => $commentaire], 201);
     }
