@@ -31,7 +31,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/me/tokens/{id}', [AuthController::class, 'destroyToken']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
-
+    Route::get("/me/notifications",[AuthController::class,"mesNotifications"]);
+    Route::put("/me/notifications/{id}/read",[AuthController::class,"marquerNotificationLue"]);
     // Écriture : Contenus
     Route::post('/contenus', [ContenuController::class, 'store']);
     // Route::put('/contenus/{id}', [ContenuController::class, 'update']);

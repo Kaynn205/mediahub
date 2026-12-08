@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
-use App\Jobs\EnvoyerEmailBienvenue ;
+use App\Jobs\EnvoyerEmailBienvenue;
 
 
 class AuthController extends Controller
@@ -23,10 +23,10 @@ class AuthController extends Controller
             "email" => $donnees["email"],
             "password" => Hash::make($donnees["password"]),
         ]);
-        EnvoyerEmailBienvenue::dispatch($user) ;
+        EnvoyerEmailBienvenue::dispatch($user);
         $token = $user->createToken("api-token")->plainTextToken;
         return response()->json(["data" => $user, "token" => $token], 201);
-    }   
+    }
     public function login(Request $request)
     {
         $donnees = $request->validate([
@@ -53,6 +53,25 @@ class AuthController extends Controller
             'email' => $request->user()->email,
         ], 200);
     }
+    public function mesNotifications(Request $request)
+    {
+        return response()->json([
+            "data" => $request->user()->notifications,
+        ], 200);
+    }
+
+    public function marquerNotificationLue(Request $request, $id)
+    {
+        $notification = $request->user()->notifications()
+            ->where("id", $id)
+            ->first();
+        if (! $notification) {
+            return response()->json(["message"=> "Notification introuvable."], 404);
+        }
+        $notification->markAsRead();
+        return response()->json(["message" => "Notification marquee comme lue."], 200);
+    }
+
     public function updatePassword(Request $request)
     {
         // 1. Validation des champs requis et format
